@@ -3,7 +3,7 @@ import './index.css'
 
 const App = () => {
   const canvasRef = useRef(null)
-  const [gameState, setGameState] = useState('start') // 'start', 'playing', 'gameOver'
+  const [gameState, setGameState] = useState('start') // 'start', 'playing', 'paused', 'gameOver'
   const [score, setScore] = useState(0)
   const [gameOverMessage, setGameOverMessage] = useState('')
   const gameStateRef = useRef({
@@ -32,55 +32,85 @@ const App = () => {
     draw: (ctx, duck) => {
       if (!duck.isVisible || duck.hit) return
 
+      const w = duck.width
+      const h = duck.height
+      const bodyColor = duck.isGolden ? '#FFD700' : '#D2A24C'
+      const bodyShade = duck.isGolden ? '#E6B800' : '#B5822E'
+      const headColor = duck.isGolden ? '#FFE55C' : '#3E7C4A'
+      const wingColor = duck.isGolden ? '#F4C430' : '#8B5A2B'
+      const beakColor = duck.isGolden ? '#FF8C00' : '#F4A100'
+
       ctx.save()
-      ctx.translate(duck.x + duck.width / 2, duck.y + duck.height / 2)
+      ctx.translate(duck.x + w / 2, duck.y + h / 2)
+
+      // Tail feather (back of the body)
+      ctx.fillStyle = bodyShade
+      ctx.beginPath()
+      ctx.moveTo(-w * 0.42, h * 0.05)
+      ctx.quadraticCurveTo(-w * 0.62, -h * 0.18, -w * 0.5, -h * 0.3)
+      ctx.quadraticCurveTo(-w * 0.5, -h * 0.05, -w * 0.3, h * 0.12)
+      ctx.closePath()
+      ctx.fill()
+
+      // Body (rounded, elongated like a floating duck)
+      ctx.fillStyle = bodyColor
+      ctx.beginPath()
+      ctx.ellipse(-w * 0.02, h * 0.12, w * 0.42, h * 0.34, 0, 0, Math.PI * 2)
+      ctx.fill()
+
+      // Wing detail on the body
+      ctx.strokeStyle = bodyShade
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.moveTo(-w * 0.28, -h * 0.02)
+      ctx.quadraticCurveTo(w * 0.02, h * 0.1, -w * 0.1, h * 0.32)
+      ctx.stroke()
+      ctx.fillStyle = wingColor
+      ctx.beginPath()
+      ctx.ellipse(-w * 0.02, h * 0.12, w * 0.22, h * 0.16, -0.2, 0, Math.PI * 2)
+      ctx.fill()
+
+      // Neck + head (offset up and to the right, like a duck looking forward)
+      ctx.fillStyle = headColor
+      ctx.beginPath()
+      ctx.ellipse(w * 0.28, -h * 0.22, w * 0.22, h * 0.22, 0, 0, Math.PI * 2)
+      ctx.fill()
+
+      // Eye
+      ctx.fillStyle = 'white'
+      ctx.beginPath()
+      ctx.arc(w * 0.34, -h * 0.26, 4, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = 'black'
+      ctx.beginPath()
+      ctx.arc(w * 0.36, -h * 0.26, 2, 0, Math.PI * 2)
+      ctx.fill()
+
+      // Bill (upper + lower mandible, flat duck-bill shape)
+      ctx.fillStyle = beakColor
+      ctx.beginPath()
+      ctx.moveTo(w * 0.44, -h * 0.24)
+      ctx.quadraticCurveTo(w * 0.66, -h * 0.24, w * 0.66, -h * 0.16)
+      ctx.quadraticCurveTo(w * 0.66, -h * 0.1, w * 0.44, -h * 0.12)
+      ctx.closePath()
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(w * 0.46, -h * 0.18)
+      ctx.lineTo(w * 0.62, -h * 0.18)
+      ctx.stroke()
+      // Nostril
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'
+      ctx.beginPath()
+      ctx.arc(w * 0.52, -h * 0.2, 0.8, 0, Math.PI * 2)
+      ctx.fill()
 
       if (duck.isGolden) {
-        // Draw golden duck
-        ctx.fillStyle = '#FFD700'
+        // Sparkle / shine effect for the golden duck
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'
         ctx.beginPath()
-        ctx.ellipse(0, 0, duck.width / 2, duck.height / 2, 0, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.strokeStyle = '#FFA500'
-        ctx.lineWidth = 2
-        ctx.stroke()
-
-        // Draw shine effect
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)'
-        ctx.beginPath()
-        ctx.ellipse(-duck.width / 6, -duck.height / 6, duck.width / 8, duck.height / 8, 0, 0, Math.PI * 2)
-        ctx.fill()
-      } else {
-        // Draw regular duck (brown)
-        ctx.fillStyle = '#8B4513'
-        ctx.beginPath()
-        ctx.ellipse(0, 0, duck.width / 2, duck.height / 2, 0, 0, Math.PI * 2)
-        ctx.fill()
-
-        // Draw head
-        ctx.fillStyle = '#654321'
-        ctx.beginPath()
-        ctx.arc(duck.width / 6, -duck.height / 6, duck.width / 8, 0, Math.PI * 2)
-        ctx.fill()
-
-        // Draw eye
-        ctx.fillStyle = 'white'
-        ctx.beginPath()
-        ctx.arc(duck.width / 4, -duck.height / 6, 3, 0, Math.PI * 2)
-        ctx.fill()
-
-        ctx.fillStyle = 'black'
-        ctx.beginPath()
-        ctx.arc(duck.width / 4, -duck.height / 6, 1.5, 0, Math.PI * 2)
-        ctx.fill()
-
-        // Draw beak
-        ctx.fillStyle = '#FF8C00'
-        ctx.beginPath()
-        ctx.moveTo(duck.width / 3, -duck.height / 6)
-        ctx.lineTo(duck.width / 2.5, -duck.height / 6 - 2)
-        ctx.lineTo(duck.width / 3, -duck.height / 6 + 2)
-        ctx.closePath()
+        ctx.ellipse(-w * 0.12, h * 0.02, w * 0.08, h * 0.06, 0, 0, Math.PI * 2)
         ctx.fill()
       }
 
@@ -179,6 +209,23 @@ const App = () => {
     }
   }
 
+  const handlePause = () => {
+    if (gameState !== 'playing') return
+    gameStateRef.current.gameActive = false
+    setGameState('paused')
+  }
+
+  const handleResume = () => {
+    if (gameState !== 'paused') return
+    setGameState('playing')
+  }
+
+  const handleQuit = () => {
+    gameStateRef.current.gameActive = false
+    setScore(0)
+    setGameState('start')
+  }
+
   const gameLoop = () => {
     const canvas = canvasRef.current
     if (!canvas) return
@@ -224,17 +271,28 @@ const App = () => {
       canvas.height = window.innerHeight
     }
 
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (gameState === 'playing') handlePause()
+        else if (gameState === 'paused') handleResume()
+      }
+    }
+
     handleResize()
     window.addEventListener('resize', handleResize)
+    window.addEventListener('keydown', handleKeyDown)
     canvas.addEventListener('click', handleShoot)
 
     if (gameState === 'playing') {
       gameStateRef.current.gameActive = true
+      // Reset timing so resuming from pause doesn't cause a huge deltaTime jump
+      gameStateRef.current.lastTime = Date.now()
       gameLoop()
     }
 
     return () => {
       window.removeEventListener('resize', handleResize)
+      window.removeEventListener('keydown', handleKeyDown)
       canvas.removeEventListener('click', handleShoot)
     }
   }, [gameState])
@@ -262,9 +320,32 @@ const App = () => {
         </div>
       )}
 
-      {gameState === 'playing' && (
+      {(gameState === 'playing' || gameState === 'paused') && (
         <div className="ui-overlay">
           <div className="score-display">Score: {score}</div>
+          <div className="game-controls">
+            <button className="control-button" onClick={handlePause} disabled={gameState === 'paused'}>
+              ⏸ Pause
+            </button>
+            <button className="control-button" onClick={handleQuit}>
+              ⏹ Stop
+            </button>
+          </div>
+        </div>
+      )}
+
+      {gameState === 'paused' && (
+        <div className="pause-overlay">
+          <div className="pause-content">
+            <div className="pause-title">⏸ Paused</div>
+            <div className="pause-score">Score: {score}</div>
+            <button className="restart-button" onClick={handleResume}>
+              Resume
+            </button>
+            <button className="quit-button" onClick={handleQuit}>
+              Quit to Menu
+            </button>
+          </div>
         </div>
       )}
 

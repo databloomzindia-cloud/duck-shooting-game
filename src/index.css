@@ -55,6 +55,89 @@ canvas {
   font-size: 24px;
 }
 
+.game-controls {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.control-button {
+  background: rgba(20, 20, 20, 0.6);
+  color: white;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  padding: 10px 18px;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.control-button:hover:not(:disabled) {
+  background: rgba(20, 20, 20, 0.85);
+  transform: scale(1.05);
+}
+
+.control-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pause-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  pointer-events: auto;
+}
+
+.pause-content {
+  text-align: center;
+  background: rgba(20, 20, 20, 0.9);
+  padding: 40px;
+  border-radius: 20px;
+  color: white;
+}
+
+.pause-title {
+  font-size: 48px;
+  margin-bottom: 20px;
+  color: #ffd700;
+}
+
+.pause-score {
+  font-size: 24px;
+  margin-bottom: 25px;
+}
+
+.quit-button {
+  background: linear-gradient(135deg, #eb5757 0%, #a13a3a 100%);
+  color: white;
+  border: none;
+  padding: 15px 40px;
+  font-size: 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 15px;
+  margin-left: 10px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.quit-button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+}
+
 .game-over-overlay {
   position: absolute;
   top: 0;
